@@ -1,2 +1,3 @@
-# GameDB
 It is a web application project where you can add games that you completed, are planning to play or are playing at the moment. 
+
+This is a small projet so that I can gain knowledge about API, web application, etc...
