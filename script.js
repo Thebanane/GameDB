@@ -1,30 +1,46 @@
-var DB = [
-  {
-    nom : "Zelda", 
-    genre : "Adventure"
-  },
-  {
-    nom : "Mario",
-    genre : "Casual"
-  }
-];
-
 const form = document.getElementById('form');
-const ans = document.getElementById('game');
-let text;
+const list = document.getElementById('MyList');
 
-form.addEventListener('submit', (event) => {
-  for (element of DB) {
-      if (element.nom == ans.value) {
-        text = element.nom + ' ' + element.genre;
-        break;
-      }
-      else {
-        text = "Doesnt exitst";    
-      };
-  };
+let timeout;
 
-  document.getElementById('answer').innerHTML = text; 
-  event.preventDefault()
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  request();
+})
+
+
+form.addEventListener('input', async (event) => {
+  clearTimeout(timeout);
+  timeout = setTimeout(request, 750);
 });
 
+
+
+async function request() {
+  let response = await fetch(
+    'https://api.rawg.io/api/games?key=' 
+    + API_KEY 
+    + '&search=' 
+    + document.getElementById('game').value
+  )
+
+  if (response.ok) {
+    const array = [];
+    const data = await response.json();
+    
+    for (game of data.results) {
+      array.push(game.name);
+    }
+    
+    list.innerHTML = "";
+    array.forEach((item) => {
+      let li = document.createElement("li");
+      li.innerText = item;
+      list.appendChild(li);
+    });
+  
+  } else {
+    return null;
+  }
+}
