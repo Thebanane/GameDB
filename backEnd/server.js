@@ -1,0 +1,25 @@
+const express = require('express');
+const db = require ('better-sqlite3')('database.db');
+
+const app = express();
+app.use(express.json());
+
+
+const rows = db.prepare(
+    "CREATE TABLE IF NOT EXISTS library(id INTEGER PRIMARY KEY AUTOINCREMENT, gameName varchar(255));" 
+).run()
+
+app.get('/library', (req, res) => {
+  res.send(db.prepare("SELECT * FROM library").all());
+})
+
+app.post('/library', function (req, res) {
+  db.prepare('INSERT INTO library (gameName) VALUES (?)').run(req.body.gameName);
+  res.send("Hello")
+})
+
+app.listen(3000, () => {
+    console.log("Server fonctionne");
+})
+
+
