@@ -8,7 +8,7 @@ app.use(express.json());
 
 
 const rows = db.prepare(
-    "CREATE TABLE IF NOT EXISTS library(id INTEGER PRIMARY KEY AUTOINCREMENT, gameName varchar(255));" 
+    "CREATE TABLE IF NOT EXISTS library(id INTEGER PRIMARY KEY AUTOINCREMENT, gameName varchar(255), gameStatus varchar(255));" 
 ).run()
 
 app.get('/library', (req, res) => {
@@ -16,7 +16,7 @@ app.get('/library', (req, res) => {
 })
 
 app.post('/library', function (req, res) {
-  db.prepare('INSERT INTO library (gameName) VALUES (?)').run(req.body.gameName);
+  db.prepare('INSERT INTO library (gameName, gameStatus) VALUES (?, ?)').run(req.body.gameName, req.body.gameStatus);
   res.send("Hello")
 })
 

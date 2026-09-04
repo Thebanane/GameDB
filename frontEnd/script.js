@@ -39,23 +39,38 @@ async function request() {
     data.results.forEach((item) => {
       let li = document.createElement("li");
       let gameName = document.createElement("span");
-      let addButton = document.createElement("button");
+      let addGameButton = document.createElement("button");
       
       gameName.innerText = item.name;
-      addButton.innerText = "Add game";
-
-      addButton.addEventListener("click", async (event) => {
-          const serverResponse =  await fetch("http://localhost:3000/library", {
-            method : 'POST',
-            headers : {
-              'Content-Type' : 'application/json',
-            },
-            body : JSON.stringify({gameName: item.name})
-          })
-      }, {once : true});
+      addGameButton.innerText = "Add Game";
 
       li.appendChild(gameName); 
-      li.appendChild(addButton);
+      li.appendChild(addGameButton);
+
+      addGameButton.addEventListener("click", (event) => {
+        li.removeChild(addGameButton);
+        
+        let statusPlayingButton = addStatusButton(item.name, 'Playing')
+        let statusOnHoldButton = addStatusButton(item.name, 'OnHold')
+        let statusPlannedButton = addStatusButton(item.name, 'Planned')
+        
+        let statusDeleteButton = document.createElement('button'); 
+        statusDeleteButton.innerText = 'Delete Game'
+
+        li.appendChild(statusPlannedButton);
+        li.appendChild(statusPlayingButton);
+        li.appendChild(statusOnHoldButton);
+        li.appendChild(statusDeleteButton); 
+
+        statusDeleteButton.addEventListener('click', (event) => {
+          li.removeChild(statusOnHoldButton)
+          li.removeChild(statusDeleteButton)
+          li.removeChild(statusPlayingButton)
+          li.removeChild(statusPlannedButton)
+          li.appendChild(addGameButton)
+        })
+      })
+      
       list.appendChild(li);
       
       let gamePicture = document.createElement("img");
@@ -81,8 +96,44 @@ async function openLibrary() {
 
     data.forEach((item) => { 
       let li = document.createElement('li');
-      li.innerText = item.gameName;
+      let gameName = document.createElement('span')
+      let gameStatus = document.createElement('span')
+
+      gameName.innerText = item.gameName; 
+      gameStatus.innerText = item.gameStatus; 
+      
+      li.appendChild(gameName);
+      li.appendChild(gameStatus);
       library.appendChild(li);
     })
   }
+}
+
+async function addToDB(name, status) {
+  const serverResponse =  await fetch("http://localhost:3000/library", {
+    method : 'POST',
+    headers : {
+      'Content-Type' : 'application/json',
+    }, 
+    body : JSON.stringify(
+      {
+        gameName: name,
+        gameStatus : status
+      }
+    )
+  });
+
+  return serverResponse.ok; 
+}
+
+function addStatusButton(gameName, buttonInnerText) {
+  let buttonElement = document.createElement('button');
+  buttonElement.innerText = buttonInnerText; 
+  buttonElement.addEventListener('click', async (event) => addToDB(gameName, buttonInnerText), {once : true}); 
+  
+  return buttonElement; 
+} 
+
+function removeFromDB() {
+
 }
